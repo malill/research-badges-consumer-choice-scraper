@@ -1,6 +1,6 @@
 # AmazeScrape - A Python Web Scraper :snake:
 
-[![Python](https://img.shields.io/badge/python-3.11-blue.svg)](https://www.python.org/downloads/release/python-380/)
+[![Python](https://img.shields.io/badge/python-3.11+-blue.svg)](https://www.python.org/downloads/)
 [![Scrapy](https://img.shields.io/badge/scrapy-2.11.0-blue.svg)](https://scrapy.org/)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](https://opensource.org/licenses/MIT)
 
@@ -40,92 +40,133 @@ Scraped information are stored in a database. Currently, the database used is SQ
 
 ## Installation :computer:
 
-Download the project using git clone. You can clone the project wherever you want. In this case, we're going to clone it in the `/home/pi` folder.
+### Prerequisites
 
+This project uses `uv` for fast Python package management and supports **Python 3.11+**.
+
+### Project Setup
+
+**Cross-platform setup:**
+
+1. Clone the repository:
 ```sh
-cd /home/pi
+# Choose your preferred location
+# Windows: cd C:\Projects
+# macOS/Linux: cd ~/Projects
+# Raspberry Pi: cd /home/pi
+
 git clone https://github.com/malill/amazescrape.git
+cd amazescrape
+```
+
+2. Quick setup (detects your platform automatically):
+```sh
+uv run python run.py dev
+```
+
+### Install Dependencies
+
+For runtime dependencies only:
+```sh
+uv sync
+```
+
+For development (includes linting, testing, documentation tools):
+```sh
+uv sync --extra dev
+```
+
+### Quick Setup
+
+For a complete development environment setup:
+```sh
+uv run python run.py dev
 ```
 
 ## Run the Scraper :rocket:
 
-We're going to define a service to run this script on a Raspberry Pi. This way, we can run it in the background and it will start automatically on boot.
+### Quick Start
 
-First, you need to define shell script to start the script. This shell script is called `start.sh` and it should be located in the `/home/pi/amazescrape` folder. Here is an example of the shell script:
-
+Run the scraper directly:
 ```sh
-#!/bin/bash
-# [Optional, recommended] Activate the virtual environment
-source /home/pi/amazescrape/.venv/bin/activate
-
-# Navigate to the Scrapy project's directory
-cd /home/pi/amazescrape
-
-# Run the spider
-scrapy crawl amazon
+uv run python run.py run
 ```
 
-Now, we need to define a service. To do so, we need to create a service definition file. We can do it by executing the following commands:
-
+Or run scrapy directly:
 ```sh
-cd /lib/systemd/system/
-sudo nano amazescrape.service
+cd amazescrape && uv run scrapy crawl amazon
 ```
 
-The service definition must be on the `/lib/systemd/system folder`. Our service is going to be called `amazescrape.service`. Here is an example of the service definition file:
+### Production Deployment (Raspberry Pi Only)
 
+For production deployment on Raspberry Pi, you can install the scraper as a systemd service:
+
+**Automatic Installation:**
 ```sh
-[Unit]
-Description=Amazescrape Spider Service
-After=multi-user.target
+# Automatically install and configure systemd service
+uv run python run.py service
 
-[Service]
-Type=simple
-ExecStart=/home/pi/amazescrape/start.sh
-Restart=always
-RestartSec=10s
-
-[Install]
-WantedBy=multi-user.target
-
-```
-
-Now that we have our service we need to activate it. We can do it by executing the following commands:
-
-```sh
-sudo chmod 644 /lib/systemd/system/amazescrape.service
-sudo systemctl daemon-reload
-sudo systemctl enable amazescrape.service
+# Service management
 sudo systemctl start amazescrape.service
-```
-
-## Service Tasks
-
-For every change that we do on the `/lib/systemd/system` folder we need to execute a daemon-reload (third line of previous code).
-
-### Status service :vertical_traffic_light:
-
-```sh
-sudo systemctl status amazescrape.service
-```
-
-### Start service (if not started) :arrow_forward:
-
-```sh
-sudo systemctl start amazescrape.service
-```
-
-### Stop service (if started) :stop_sign:
-
-```sh
 sudo systemctl stop amazescrape.service
-```
+sudo systemctl status amazescrape.service
 
-### Check service's log :page_facing_up:
-
-```sh
+# View logs
 sudo journalctl -f -u amazescrape.service
 ```
+
+**Manual Installation:**
+If you prefer manual setup, the `amazescrape.service` file is included in the project and can be customized for your specific deployment path.
+
+## Development :wrench:
+
+### Cross-Platform Commands
+
+The runner script automatically detects your platform and provides appropriate commands:
+
+```sh
+# Development setup (detects platform automatically)
+uv run python run.py dev   # Set up complete development environment
+
+# Running the scraper
+uv run python run.py run   # Run the Amazon spider
+
+# Service management (Raspberry Pi deployment only)
+uv run python run.py service  # Install as system service on Raspberry Pi
+
+# Direct uv commands (work on all platforms)
+uv sync                    # Install runtime dependencies only
+uv sync --extra dev        # Install all dependencies including dev tools
+
+# Development tools
+uv run pytest             # Run tests
+uv run black amazescrape/  # Format code with black
+uv run isort amazescrape/  # Sort imports with isort
+uv run ruff check .        # Lint code with ruff
+uv run ruff format .       # Format code with ruff
+uv run mypy amazescrape/   # Type checking with mypy
+
+# Package management
+uv add package-name                    # Add runtime dependency
+uv add --dev package-name              # Add development dependency
+uv add --optional dev package-name     # Add to dev optional dependencies
+uv remove package-name                 # Remove dependency
+
+# Building
+uv build                   # Build the package
+```
+
+### Platform-Specific Notes
+
+**Local Development (Windows, macOS, Raspberry Pi):**
+- Full `uv` and Python development environment supported
+- Cross-platform path handling automatically adjusted
+- Same commands work on all platforms for development
+
+**Production Deployment (Raspberry Pi only):**
+- Automatic Raspberry Pi hardware detection
+- Systemd service installation and management
+- Optimized for ARM architecture
 
 ## Contributing :family:
 

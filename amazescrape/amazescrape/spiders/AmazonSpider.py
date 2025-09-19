@@ -224,7 +224,7 @@ class AmazonSpider(scrapy.Spider):
         Returns:
             _type_: The product URL.
         '''
-        product_url = search_result.xpath(".//h2//a[contains(@class, 'a-link-normal')]/@href").get()
+        product_url = search_result.xpath(".//a[contains(@class, 'a-link-normal')]/@href").get()
         if product_url and "sspa" in product_url:
             return f"/dp/{amazon_item.s_asin}"
         return product_url
