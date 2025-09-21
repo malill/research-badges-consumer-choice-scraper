@@ -77,32 +77,6 @@ class AmazonSpider(scrapy.Spider):
                 "//div[@id='productDetails_db_sections']//table[@id='productDetails_detailBullets_sections1']//th[contains(text(), 'Best')]/following-sibling::td/span",
                 "//div[@id='detailBulletsWrapper_feature_div']/ul[1]/li/span[@class='a-list-item']",
             ],
-            "p_rating_1_star": ["//table[@id='histogramTable']//tr[5]//a[contains(text(), '%')]/text()"],
-            "p_rating_2_star": ["//table[@id='histogramTable']//tr[4]//a[contains(text(), '%')]/text()"],
-            "p_rating_3_star": ["//table[@id='histogramTable']//tr[3]//a[contains(text(), '%')]/text()"],
-            "p_rating_4_star": ["//table[@id='histogramTable']//tr[2]//a[contains(text(), '%')]/text()"],
-            "p_rating_5_star": ["//table[@id='histogramTable']//tr[1]//a[contains(text(), '%')]/text()"],
-            "p_review_1_rating": ["//div[@id='cm-cr-dp-review-list']/div[1]//a[@data-hook='review-title']//i/@class"],
-            "p_review_1_title": [
-                "//div[@id='cm-cr-dp-review-list']/div[1]//a[@data-hook='review-title']/span[last()]/text()"
-            ],
-            "p_review_1_text": [
-                "//div[@id='cm-cr-dp-review-list']/div[1]//span[@data-hook='review-body']//div[contains(@class, 'reviewText')]//span/text()[1]"
-            ],
-            "p_review_2_rating": ["//div[@id='cm-cr-dp-review-list']/div[2]//a[@data-hook='review-title']//i/@class"],
-            "p_review_2_title": [
-                "//div[@id='cm-cr-dp-review-list']/div[2]//a[@data-hook='review-title']/span[last()]/text()"
-            ],
-            "p_review_2_text": [
-                "//div[@id='cm-cr-dp-review-list']/div[2]//span[@data-hook='review-body']//div[contains(@class, 'reviewText')]//span/text()[1]"
-            ],
-            "p_review_3_rating": ["//div[@id='cm-cr-dp-review-list']/div[3]//a[@data-hook='review-title']//i/@class"],
-            "p_review_3_title": [
-                "//div[@id='cm-cr-dp-review-list']/div[3]//a[@data-hook='review-title']/span[last()]/text()"
-            ],
-            "p_review_3_text": [
-                "//div[@id='cm-cr-dp-review-list']/div[3]//span[@data-hook='review-body']//div[contains(@class, 'reviewText')]//span/text()[1]"
-            ],
         }
 
     def read_scraping_infos(self):
@@ -267,6 +241,12 @@ class AmazonSpider(scrapy.Spider):
 
         amazonItem = item_loader.load_item()
         amazonItem.image_urls = [amazonItem.image_urls]  # ImagePipeline expects a list
+
+        # Initialize review data structures (empty due to Amazon's anti-bot protection)
+        # Review data requires browser automation or specialized handling to access
+        # Individual reviews and star distributions are loaded dynamically via JavaScript
+        amazonItem.p_reviews = []
+        amazonItem.p_rating_distribution = {}
 
         return amazonItem
 

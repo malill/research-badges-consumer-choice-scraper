@@ -89,20 +89,8 @@ class AmazonItem:
     # Best seller rank
     p_bestseller_rank: str | None = field(default=None)
 
-    # Rating distribution
-    p_rating_1_star: str | None = field(default=None)
-    p_rating_2_star: str | None = field(default=None)
-    p_rating_3_star: str | None = field(default=None)
-    p_rating_4_star: str | None = field(default=None)
-    p_rating_5_star: str | None = field(default=None)
-
-    # Reviews
-    p_review_1_rating: str | None = field(default=None)
-    p_review_1_title: str | None = field(default=None)
-    p_review_1_text: str | None = field(default=None)
-    p_review_2_rating: str | None = field(default=None)
-    p_review_2_title: str | None = field(default=None)
-    p_review_2_text: str | None = field(default=None)
-    p_review_3_rating: str | None = field(default=None)
-    p_review_3_title: str | None = field(default=None)
-    p_review_3_text: str | None = field(default=None)
+    # Reviews (consolidated structure)
+    # NOTE: Individual reviews and star distribution are not available due to Amazon's anti-bot protection.
+    # Review data is loaded dynamically via JavaScript and requires browser automation to access.
+    p_reviews: list = field(default_factory=list)  # List of review objects {rating, title, text}
+    p_rating_distribution: dict = field(default_factory=dict)  # Star distribution {1: "10%", 2: "5%", ...}

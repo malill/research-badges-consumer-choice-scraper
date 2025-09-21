@@ -51,9 +51,6 @@ class AmazonItemPipeline:
                 's_other_price_min',
                 's_other_n',
                 'sb_bought_last_month',
-                'p_review_1_rating',
-                'p_review_2_rating',
-                'p_review_3_rating',
             ]
 
             # Process fields that require digit extraction
@@ -139,20 +136,8 @@ class SQLitePipeline:
                 p_merchant_id TEXT,
                 p_merchant_name TEXT,
                 p_bestseller_rank TEXT,
-                p_rating_1_star TEXT,
-                p_rating_2_star TEXT,
-                p_rating_3_star TEXT,
-                p_rating_4_star TEXT,
-                p_rating_5_star TEXT,
-                p_review_1_rating TEXT,
-                p_review_1_title TEXT,
-                p_review_1_text TEXT,
-                p_review_2_rating TEXT,
-                p_review_2_title TEXT,
-                p_review_2_text TEXT,
-                p_review_3_rating TEXT,
-                p_review_3_title TEXT,
-                p_review_3_text TEXT
+                p_reviews TEXT,
+                p_rating_distribution TEXT
             )
             """
         )
@@ -211,20 +196,8 @@ class SQLitePipeline:
                 'p_merchant_id': amazon_item.p_merchant_id,
                 'p_merchant_name': amazon_item.p_merchant_name,
                 'p_bestseller_rank': amazon_item.p_bestseller_rank,
-                'p_rating_1_star': amazon_item.p_rating_1_star,
-                'p_rating_2_star': amazon_item.p_rating_2_star,
-                'p_rating_3_star': amazon_item.p_rating_3_star,
-                'p_rating_4_star': amazon_item.p_rating_4_star,
-                'p_rating_5_star': amazon_item.p_rating_5_star,
-                'p_review_1_rating': amazon_item.p_review_1_rating,
-                'p_review_1_title': amazon_item.p_review_1_title,
-                'p_review_1_text': amazon_item.p_review_1_text,
-                'p_review_2_rating': amazon_item.p_review_2_rating,
-                'p_review_2_title': amazon_item.p_review_2_title,
-                'p_review_2_text': amazon_item.p_review_2_text,
-                'p_review_3_rating': amazon_item.p_review_3_rating,
-                'p_review_3_title': amazon_item.p_review_3_title,
-                'p_review_3_text': amazon_item.p_review_3_text,
+                'p_reviews': json.dumps(amazon_item.p_reviews) if amazon_item.p_reviews else '[]',
+                'p_rating_distribution': json.dumps(amazon_item.p_rating_distribution) if amazon_item.p_rating_distribution else '{}',
             }
 
             # Construct query with parameter substitution
