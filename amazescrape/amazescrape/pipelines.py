@@ -319,3 +319,23 @@ class SQLitePipeline:
             spider (AmazonSpider): The spider that scraped the item.
         '''
         self.con.close()
+
+
+class TestSQLitePipeline(SQLitePipeline):
+    '''Test version of SQLite pipeline that uses a separate test database.'''
+    
+    def __init__(self) -> None:
+        '''Initializes the test SQLite pipeline.'''
+        self.con = sqlite3.connect('../res/test_amazescrape.db')
+        self.cur = self.con.cursor()
+        self.create_table()
+        
+    def process_item(self, amazon_item: AmazonItem, spider) -> AmazonItem:
+        '''Processes item for testing with additional logging.'''
+        try:
+            result = super().process_item(amazon_item, spider)
+            logging.info(f"Test: Successfully processed item {amazon_item.s_asin}")
+            return result
+        except Exception as e:
+            logging.error(f"Test: Error processing item {amazon_item.s_asin}: {e}")
+            raise

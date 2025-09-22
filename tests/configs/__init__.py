@@ -1,0 +1,3 @@
+"""
+Test configuration package
+"""
