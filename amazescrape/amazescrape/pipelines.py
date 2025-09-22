@@ -41,23 +41,32 @@ class AmazonItemPipeline:
             AmazonItem: The processed item.
         '''
         try:
-            # List of fields to process with get_digits function
+            # List of fields to process with get_digits function (integer fields)
             digit_fields = [
-                's_rating_avg',
                 's_rating_n',
-                's_price',
-                's_price_strike',
                 's_left_in_stock',
-                's_other_price_min',
                 's_other_n',
                 'sb_bought_last_month',
                 'p_verified_purchase_reviews',
+            ]
+
+            # List of fields to process with get_float function (float fields)
+            float_fields = [
+                's_rating_avg',
+                's_price',
+                's_price_strike',
+                's_other_price_min',
             ]
 
             # Process fields that require digit extraction
             for field in digit_fields:
                 if getattr(amazon_item, field) is not None:
                     setattr(amazon_item, field, self.get_digits(getattr(amazon_item, field)))
+
+            # Process fields that require float extraction
+            for field in float_fields:
+                if getattr(amazon_item, field) is not None:
+                    setattr(amazon_item, field, self.get_float(getattr(amazon_item, field)))
 
             # Special handling for badge type
             if amazon_item.sb_status_prop is not None:
@@ -90,6 +99,40 @@ class AmazonItemPipeline:
         '''
         return ''.join(filter(lambda x: x.isdigit(), text_content))
 
+    def get_float(self, text_content: str) -> float | None:
+        '''Extracts a float value from a string, handling various formats.
+
+        Args:
+            text_content (str): The string to extract float from.
+
+        Returns:
+            float | None: The extracted float value, or None if no valid float found.
+        '''
+        import re
+        
+        if not text_content:
+            return None
+            
+        # For ratings like "4.5 out of 5 stars", extract the first number
+        if 'out of' in text_content.lower() or 'stars' in text_content.lower():
+            # Extract the first decimal number
+            match = re.search(r'(\d+\.?\d*)', text_content)
+            if match:
+                return float(match.group(1))
+        
+        # For prices like "€39.98" or "$24.95", extract the number part
+        # Remove currency symbols and extract the number
+        price_match = re.search(r'[\d,]+\.?\d*', text_content.replace(',', ''))
+        if price_match:
+            return float(price_match.group(0))
+        
+        # Fallback: try to extract any decimal number
+        number_match = re.search(r'(\d+\.?\d*)', text_content)
+        if number_match:
+            return float(number_match.group(1))
+        
+        return None
+
 
 class SQLitePipeline:
     def __init__(self) -> None:
@@ -114,10 +157,10 @@ class SQLitePipeline:
                 s_image_filename TEXT,
                 s_image_url TEXT,
                 s_display TEXT,
-                s_rating_avg INTEGER,
+                s_rating_avg REAL,
                 s_rating_n INTEGER,
-                s_price INTEGER,
-                s_price_strike INTEGER,
+                s_price REAL,
+                s_price_strike REAL,
                 s_price_per_unit TEXT,
                 s_currency TEXT,
                 s_rank INTEGER,
@@ -128,7 +171,7 @@ class SQLitePipeline:
                 s_left_in_stock INTEGER,
                 s_stock_status TEXT,
                 s_availability_message TEXT,
-                s_other_price_min INTEGER,
+                s_other_price_min REAL,
                 s_other_n INTEGER,
                 sb_status_prop TEXT,
                 sb_status_text TEXT,

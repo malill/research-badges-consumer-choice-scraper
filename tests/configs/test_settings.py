@@ -18,11 +18,11 @@ COOKIES_ENABLED = False
 # Test database
 TEST_DATABASE_PATH = '../res/test_amazescrape.db'
 
-# Test pipelines
+# Test pipelines - override the default pipelines completely
 ITEM_PIPELINES = {
-    'amazescrape.pipelines.AmazonImagePipeline': 1,
-    'amazescrape.pipelines.AmazonItemPipeline': 2,
-    'amazescrape.pipelines.SQLitePipeline': 3,
+    'amazescrape.pipelines.AmazonImagePipeline': 200,
+    'amazescrape.pipelines.AmazonItemPipeline': 300,
+    'amazescrape.pipelines.TestSQLitePipeline': 400,
 }
 
 # Logging for testing

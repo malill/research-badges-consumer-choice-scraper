@@ -44,12 +44,12 @@ class AmazonItem:
     s_display: str | None = field(default=None)
 
     # Rating
-    s_rating_avg: str | None = field(default=None)
+    s_rating_avg: float | None = field(default=None)
     s_rating_n: str | None = field(default=None)
 
     # Price
-    s_price: str | None = field(default=None)
-    s_price_strike: str | None = field(default=None)
+    s_price: float | None = field(default=None)
+    s_price_strike: float | None = field(default=None)
     s_price_per_unit: str | None = field(default=None)
     s_currency: str | None = field(default=None)
 

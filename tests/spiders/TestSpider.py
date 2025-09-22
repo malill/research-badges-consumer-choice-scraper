@@ -22,6 +22,15 @@ class TestSpider(scrapy.Spider):
     # Test configuration
     MAX_SEARCH_RESULTS = 3  # Only scrape first 3 search results
     MAX_PRODUCT_PAGES = 2   # Only scrape first 2 product detail pages
+    
+    # Override pipelines for testing
+    custom_settings = {
+        'ITEM_PIPELINES': {
+            'amazescrape.pipelines.AmazonImagePipeline': 200,
+            'amazescrape.pipelines.AmazonItemPipeline': 300,
+            'amazescrape.pipelines.TestSQLitePipeline': 400,
+        }
+    }
 
     def __init__(self, *args, **kwargs):
         '''Initializes the test spider.'''
@@ -29,6 +38,13 @@ class TestSpider(scrapy.Spider):
         self.scraping_infos = self.read_test_scraping_infos()
         self.search_results_processed = 0
         self.product_pages_processed = 0
+        
+        # Override settings for testing
+        self.settings.set('ITEM_PIPELINES', {
+            'amazescrape.pipelines.AmazonImagePipeline': 200,
+            'amazescrape.pipelines.AmazonItemPipeline': 300,
+            'amazescrape.pipelines.TestSQLitePipeline': 400,
+        })
 
     def get_xpath_search_mappings(self) -> dict[str, list]:
         '''Returns the mappings of fields to XPath expressions for the search page.'''
