@@ -4,6 +4,13 @@ This spider is designed for testing and should not be used in production.
 It has limited scope and is optimized for fast testing.
 """
 
+import sys
+from pathlib import Path
+
+# Add the project root to Python path for imports
+project_root = Path(__file__).parent.parent.parent
+sys.path.insert(0, str(project_root))
+
 from amazescrape.spiders.BaseAmazonSpider import BaseAmazonSpider
 from amazescrape.items import AmazonScrapingInfo
 import csv
